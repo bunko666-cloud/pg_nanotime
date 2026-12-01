@@ -2,9 +2,9 @@
 
 PostgreSQL 奈秒精度時間戳擴充套件，靈感來自 [timestamp9](https://github.com/optiver/timestamp9)，並在此基礎上進一步發展。授權：PostgreSQL License。
 
-> 狀態：**v0.3.0 已釋出（2026-10-26；範圍型別、TimescaleDB 一鍵設定）**。原始碼：[https://github.com/bunko666-cloud/pg_nanotime](https://github.com/bunko666-cloud/pg_nanotime)。[![CI](https://github.com/bunko666-cloud/pg_nanotime/actions/workflows/ci.yml/badge.svg)](https://github.com/bunko666-cloud/pg_nanotime/actions/workflows/ci.yml) [English summary](#english)
+> 狀態：**v0.4.0（2026-12-01；PostgreSQL 19）**。原始碼：[https://github.com/bunko666-cloud/pg_nanotime](https://github.com/bunko666-cloud/pg_nanotime)。[![CI](https://github.com/bunko666-cloud/pg_nanotime/actions/workflows/ci.yml/badge.svg)](https://github.com/bunko666-cloud/pg_nanotime/actions/workflows/ci.yml) [English summary](#english)
 >
-> **只支援 PostgreSQL 17 與 18**（已在 17.11、18.6 上建置並通過全部回歸測試）。PG 16 以下會在建置時直接報錯：Makefile 會檢查 `pg_config --version`，原始碼也有 `#error`。程式中沒有任何舊版相容碼。
+> **支援 PostgreSQL 17、18 與 19**。0.3.0 已在 17.11、18.6 上建置並通過全部回歸測試；0.4.0 在 19.0 上通過回歸測試（見 [TESTING.md](TESTING.md)）。PG 16 以下會在建置時直接報錯：Makefile 會檢查 `pg_config --version`，原始碼也有 `#error`。程式中沒有任何舊版相容碼。
 >
 > 每個物件由哪些測試涵蓋、已知缺口與改動時要重跑哪些測試，見 [COVERAGE.md](COVERAGE.md)。
 
@@ -103,7 +103,7 @@ CREATE TABLE events (
 
 ## 安裝
 
-需要 PostgreSQL 17 或 18 的開發套件（Debian/Ubuntu 為 `postgresql-server-dev-17` 或 `postgresql-server-dev-18`）與 C 編譯器。
+需要 PostgreSQL 17、18 或 19 的開發套件（Debian/Ubuntu 為 `postgresql-server-dev-17`、`postgresql-server-dev-18` 或 `postgresql-server-dev-19`）與 C 編譯器。
 
 ```sh
 git clone https://github.com/bunko666-cloud/pg_nanotime pg_nanotime && cd pg_nanotime
@@ -312,7 +312,7 @@ CREATE TABLE booking (
 <a id="english"></a>
 ## English
 
-pg_nanotime is a PostgreSQL 17/18 extension providing nanosecond timestamps, inspired by timestamp9 and building on that idea. Source: [bunko666-cloud/pg_nanotime](https://github.com/bunko666-cloud/pg_nanotime).
+pg_nanotime is a PostgreSQL 17, 18 and 19 extension providing nanosecond timestamps, inspired by timestamp9 and building on that idea. Source: [bunko666-cloud/pg_nanotime](https://github.com/bunko666-cloud/pg_nanotime).
 
 - **Types**:
   - `nanotimestamptz`: 16 bytes, the full PostgreSQL timestamp range.

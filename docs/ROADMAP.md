@@ -1,6 +1,6 @@
 # pg_nanotime 發展規劃（Roadmap）
 
-整理日期：2026-10-26（Asia/Taipei）。目前版本：0.3.0（2026-10-26 發布到 GitHub 與 [PGXN](https://pgxn.org/dist/pg_nanotime/)；範圍型別與 TimescaleDB 一鍵設定）。
+整理日期：2026-12-01（Asia/Taipei）。目前版本：0.4.0（PostgreSQL 19 支援；沒有 SQL 變更。GitHub Release 與 [PGXN](https://pgxn.org/dist/pg_nanotime/) 在合併並標記 `v0.4.0` 之後上傳）。
 
 這份文件記錄「接下來要做什麼、為什麼這樣排、哪些決定不做」，讓之後接手的人（包括未來的自己）不必重新討論一次。每完成一項，就在清單上打勾，並同步更新 [CHANGELOG.md](../CHANGELOG.md) 和 [COVERAGE.md](COVERAGE.md)。
 
@@ -9,7 +9,7 @@
 1. **定位清楚，不過度設計。** pg_nanotime 處理的是「奈秒精度的時間點與固定長度的時間量」。月、年這類日曆單位交給 PostgreSQL 內建的 `interval`；和時間無關的功能另外開專案，不塞進這個擴充。
 2. **從日常需求出發。** 先做使用者馬上用得到的功能，再做進階、少數人才需要的。每個新功能至少搭配一個貼近生活的案例教學，案例同時也是測試。
 3. **小步前進，向下相容。** 新函式放進升級腳本（例如 `pg_nanotime--0.2.0--0.3.0.sql`），讓既有使用者用 `ALTER EXTENSION pg_nanotime UPDATE` 升級；CI 檢查「升級後」與「全新安裝」的物件完全一致。
-4. **不重複驗證。** 已經在 COVERAGE.md 記錄為通過的功能不重測；只有程式碼變動時才跑 PG 17／18 完整測試，純文件變更由 CI 自動略過。
+4. **不重複驗證。** 已經在 COVERAGE.md 記錄為通過的功能不重測；只有程式碼變動時才跑 PG 17／18／19 完整測試，純文件變更由 CI 自動略過。
 5. **先確認現況，再決定要不要做。** 動手前先查 PostgreSQL 新版本或其他擴充是否已經提供，避免重複造輪子。
 
 ## 二、已經具備、暫不擴充的部分
@@ -68,7 +68,7 @@
 ## 四、每一項功能的完成標準
 
 1. 程式碼放在新版本的安裝腳本與升級腳本，CI 的升級與全新安裝一致性檢查通過。
-2. PG 17 與 PG 18 回歸測試全部通過。
+2. PG 17、PG 18 與 PG 19 回歸測試全部通過。
 3. COVERAGE.md 在同一個 commit 更新（依 [CONTRIBUTING.md](../CONTRIBUTING.md) 的規則）。
 4. 至少一篇案例教學，並更新 CHANGELOG.md。
 5. 發布時同步更新 GitHub Release 與 PGXN。

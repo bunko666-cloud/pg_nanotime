@@ -1,6 +1,6 @@
 # pg_nanotime 功能與測試涵蓋表（COVERAGE）
 
-這份文件把 pg_nanotime 的所有物件（型別、函式、轉型、運算子、聚合、索引 opclass、GUC）和「已經驗證過的測試」整理在一起。整理日期：2026-10-23（Asia/Taipei），對應 0.2.0 版本；2026-10-26 更新為 0.3.0 版本（加入範圍型別 `nanotstzrange`／`nanotsrange` 與 TimescaleDB 一鍵設定函式）。
+這份文件把 pg_nanotime 的所有物件（型別、函式、轉型、運算子、聚合、索引 opclass、GUC）和「已經驗證過的測試」整理在一起。整理日期：2026-10-23（Asia/Taipei），對應 0.2.0 版本；2026-10-26 更新為 0.3.0 版本（加入範圍型別 `nanotstzrange`／`nanotsrange` 與 TimescaleDB 一鍵設定函式）。2026-12-01 更新為 0.4.0：沒有新增物件，支援 PostgreSQL 19（`notz`／`coverage` 在 PG 19 使用替代預期檔）。
 
 ## 1. 用途與用法
 
@@ -29,8 +29,8 @@
 
 ### 驗證版本的寫法
 
-- **回歸測試**：除非另外註明，全部在 PG 17.11 與 18.6 通過（本機 `installcheck` 與 CI 的 PostgreSQL 17、18 兩個 job）。`timescale` 測試在 CI 的「TimescaleDB on PostgreSQL 17/18（optional）」job 執行（TimescaleDB 2.x）。
-- **起始版本**：除非標 0.2.0 或 0.3.0，都是 0.1.0 就有。0.3.0 於 2026-10-26 釋出。
+- **回歸測試**：除非另外註明，全部在 PG 17.11 與 18.6 通過（本機 `installcheck` 與 CI 的 PostgreSQL 17、18 job）。0.4.0 起 CI 另有 PostgreSQL 19。`notz` 與 `coverage` 在 PG 19 比對 `notz_1.out`、`coverage_1.out`（Index Only Scan，以及找不到函數時多了 DETAIL）；其餘測試與 17／18 共用同一份 `.out`。表格裡的「PG17/18」是該列原本的驗證紀錄，不是「只支援這兩版」。`timescale` 測試在 CI 的「TimescaleDB on PostgreSQL 17/18（optional）」job 執行（TimescaleDB 2.x）。TimescaleDB 2.32.1 還沒有 PG 19 套件，所以這個 job 不含 19。
+- **起始版本**：除非標 0.2.0 或 0.3.0，都是 0.1.0 就有。0.3.0 於 2026-10-26 釋出。0.4.0（2026-12-01）沒有新物件。
 - **案例**：數字是 [案例目錄](#8-案例頁與教學涵蓋) 的編號，「教」= 教學頁。案例頁只在 PG 18.6 上執行。
 
 ## 2. 型別
@@ -195,14 +195,14 @@ I/O（文字與 binary send/recv）：io（16 B）、compact（8 B）、notz、i
 | 16 B 佈局與 COPY（§6） | 佈局比較 | PG18 | 改儲存格式 |
 | 遷移（§7） | 真實 timestamp9 20 萬列 + 邊界值、3 個索引、逐列比對 | PG18 | 改 `nanotime_migrate_column` |
 | 嚴格遞增時鐘並行測試（§8） | 多連線 global 時鐘 | PG17/18 | 改 monotonic／global 實作 |
-| 升級一致性 | 0.1.0 → 0.3.0、0.2.0 → 0.3.0 的 `\dx+` 與全新安裝相同（305 行；TimescaleDB 輔助函式的原始碼 md5 也相同） | CI（PG17/18）、本機 PG17.11／18.6（2026-10-26） | 每次改升級腳本（CI 自動檢查） |
+| 升級一致性 | 0.1.0、0.2.0、0.3.0 → 目前版本的 `\dx+` 與全新安裝相同（0.3.0 起 305 個物件；0.4.0 沒有 SQL 變更，物件數相同。TimescaleDB 輔助函式的原始碼 md5 也相同） | CI（PG 17／18／19）。本機 Ubuntu 24.04 x86_64 的 PG 17.12／18.7／19.0（2026-12-01）三條升級路徑都與全新安裝的 305 個物件相同。2026-10-26 的 17.11／18.6 只測到 0.3.0 | 每次改升級腳本（CI 自動檢查） |
 | 文件範例一致性 | `docs/EXAMPLES.md` 與 `examples` 測試逐行一致 | CI「Docs examples」、`make check-docs` | 改 EXAMPLES 或 examples 測試（CI 自動） |
 
 ### CI
 
 | Job | 內容 |
 |---|---|
-| PostgreSQL 17、PostgreSQL 18 | `-Werror` 建置、preload 下 `installcheck`、0.1.0／0.2.0→current 升級一致性、沒有 preload 的 `global` 測試 |
+| PostgreSQL 17、PostgreSQL 18、PostgreSQL 19 | `-Werror` 建置、preload 下 `installcheck`、0.1.0／0.2.0／0.3.0→current 升級一致性、沒有 preload 的 `global` 測試 |
 | TimescaleDB on PostgreSQL 17／18（optional） | `installcheck WITH_TIMESCALEDB=1` |
 | Docs examples | `tools/check_examples.py` |
 
@@ -253,11 +253,11 @@ CI 的 `paths-ignore` 排除 `**.md` 與 `docs/**`，只改文件時不會觸發
 | 分區函數、`ns()`、`nanotime_now_int8` | timescale（`WITH_TIMESCALEDB=1`）；TESTING §4 | 其他 |
 | `nanotime_timescale_setup`／`nanotime_drop_chunks` | timescale（`WITH_TIMESCALEDB=1`，實際 TimescaleDB）、timescale_missing；升級一致性 | 時鐘、遷移、範圍型別 |
 | 遷移程序／函式 | migrate, examples；真實 timestamp9 20 萬列（TESTING §7，PG18） | 其他 |
-| 安裝／升級腳本 | 全部 `installcheck`（PG17、18，重啟叢集）、升級後 `\dx+` 與全新安裝一致 | — |
+| 安裝／升級腳本 | 全部 `installcheck`（PG 17、18、19，重啟叢集）、升級後 `\dx+` 與全新安裝一致 | — |
 | 範圍型別或 subtype_diff | range, examples；升級一致性 | 時鐘、遷移、TimescaleDB |
 | 只改文件 | `make check-docs`（改到 EXAMPLES 時） | 所有回歸測試 |
 
-所有回歸測試都要在 PG 17 與 18 各跑一次；library 有 preload，安裝新的 `.so` 後要重啟叢集。
+所有回歸測試都要在 PG 17、18 與 19 各跑一次；library 有 preload，安裝新的 `.so` 後要重啟叢集。PG 19 的 `notz` 與 `coverage` 允許比對 `*_1.out`。
 
 ## 12. 維護規則
 

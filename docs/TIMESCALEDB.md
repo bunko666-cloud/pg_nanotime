@@ -26,7 +26,7 @@ SELECT nanotime_timescale_setup('ev', 't', '1 day');
 - **表裡已經有資料**：TimescaleDB 會報 `table "..." is not empty`，加上 `migrate_data => true` 即可（資料多時會花時間）。
 - **已經是 hypertable、欄位不存在、型別不對、chunk ≤ 0**：都會報錯，而且整個呼叫在同一個交易裡，不會只做一半。
 - **沒有安裝 TimescaleDB**：報 `TimescaleDB is not installed in this database`，並提示要加進 `shared_preload_libraries` 再 `CREATE EXTENSION timescaledb`。pg_nanotime 本身不依賴 TimescaleDB，這兩個函式是用動態 SQL 呼叫它的。
-- **支援的 TimescaleDB 版本**：需要 `by_range()` 介面（TimescaleDB 2.13 起；支援 PostgreSQL 17／18 的版本都有）。實測版本是 2.31.0；沒有 `by_range()` 的版本會報錯，不會改用舊的 `create_hypertable(表, 欄位, ...)` 寫法。
+- **支援的 TimescaleDB 版本**：需要 `by_range()` 介面（TimescaleDB 2.13 起；支援 PostgreSQL 17／18 的版本都有）。實測版本是 2.31.0；沒有 `by_range()` 的版本會報錯，不會改用舊的 `create_hypertable(表, 欄位, ...)` 寫法。TimescaleDB 2.32.1（2026-11-19）的套件仍只到 PostgreSQL 18，所以 0.4.0 的 CI 還沒有在 PG 19 上跑 `timescale` 測試。
 
 ### 刪除舊 chunk：`nanotime_drop_chunks`
 

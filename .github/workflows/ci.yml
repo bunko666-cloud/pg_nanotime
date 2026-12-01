@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pg: [17, 18]
+        pg: [17, 18, 19]
     env:
       PG_CONFIG: /usr/lib/postgresql/${{ matrix.pg }}/bin/pg_config
       PGBIN: /usr/lib/postgresql/${{ matrix.pg }}/bin
@@ -91,7 +91,7 @@ jobs:
           "$PGBIN/psql" -X -v ON_ERROR_STOP=1 -c "CREATE DATABASE up_new"
           "$PGBIN/psql" -X -v ON_ERROR_STOP=1 -d up_new -c "CREATE EXTENSION pg_nanotime"
           "$PGBIN/psql" -X -d up_new -c '\dx+ pg_nanotime' > "$RUNNER_TEMP/up_new.txt"
-          for from in 0.1.0 0.2.0; do
+          for from in 0.1.0 0.2.0 0.3.0; do
             "$PGBIN/psql" -X -v ON_ERROR_STOP=1 -c "CREATE DATABASE up_old"
             "$PGBIN/psql" -X -v ON_ERROR_STOP=1 -d up_old -c "CREATE EXTENSION pg_nanotime VERSION '$from'" -c "ALTER EXTENSION pg_nanotime UPDATE"
             "$PGBIN/psql" -X -d up_old -c '\dx+ pg_nanotime' > "$RUNNER_TEMP/up_old.txt"
@@ -117,6 +117,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     # TimescaleDB packages may lag new PostgreSQL releases; do not block CI on them.
+    # 2.32.1 (2026-11-19) still publishes packages only for PostgreSQL 16–18,
+    # so 19 is not in this matrix until timescaledb-2-postgresql-19 exists.
     continue-on-error: true
     strategy:
       fail-fast: false

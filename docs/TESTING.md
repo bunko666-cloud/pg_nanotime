@@ -75,6 +75,19 @@ make installcheck WITH_TIMESCALEDB=1 ...
 - 遷移程序原本會丟掉欄位的預設值，現在改為保留，無法轉換時報錯並附提示。
 - 0.3.0：subtype_diff 最初把秒與奈秒分開轉成 float8，`1 s - 0.999999999 s` 得到 `9.99999971718069e-10` 而不是 `1e-09`；改為先在 int128 精確相減再轉換。
 
+### PostgreSQL 19（0.4.0，2026-12-01）
+
+對 0.3.0（commit 9e1371a）在 Ubuntu 26.04 aarch64、PostgreSQL 19.0（PGDG）上的實測：沒有 `#include "access/htup_details.h"` 時編譯失敗（`heap_form_tuple` 是 implicit declaration）。補上之後 0 警告。沒有替代預期檔時 `installcheck` 16/19：`notz` 與 `coverage` 只差錯誤訊息格式和 `notz` 的 EXPLAIN 形狀，`examples` 需要 `shared_preload_libraries = pg_nanotime`（17／18 也一樣）。套用 `notz_1.out`、`coverage_1.out` 並開啟 preload 後 19/19。
+
+同一份 0.4.0 原始碼在 Ubuntu 24.04 x86_64、PGDG、gcc 13.3.0 上各跑一次（`COPT=-Werror`）。PG 19 的預設警告還多了 `-Wstrict-prototypes`、`-Wold-style-definition`，仍然 0 警告。
+
+| 檢查 | PG 17.12 | PG 18.7 | PG 19.0 |
+|---|---|---|---|
+| 有 preload 的 `installcheck`（19 個，不含 timescale） | 1 次 19/19 | 1 次 19/19 | 1 次 19/19 |
+| `notz`／`coverage` 預期檔 | 主要 `.out` | 主要 `.out` | 與 `notz_1.out`、`coverage_1.out` 逐字相同；主要檔不符 |
+| 0.1.0／0.2.0／0.3.0 → 0.4.0 的 `\dx+` | 與全新安裝相同（305 個物件） | 同左 | 同左 |
+| 沒有 preload 的 `global` | 對上 `global_1.out` | 對上 `global_1.out` | 對上 `global_1.out` |
+
 ## 3. timestamp9 1.4.0 行為紀錄
 
 這是設計 pg_nanotime 時對 timestamp9 現況所做的實測紀錄，用來決定新型別的範圍檢查與取整規則。腳本：`bench/phase0/timestamp9_boundaries.sql`，session 時區為 UTC。
@@ -286,4 +299,4 @@ TAI：這台機器的核心 TAI 偏移是 0，因此 `nanotime.clock_source = ta
 - TimescaleDB：不能用連續聚合，`time_bucket` 不接受這些型別。16 B 型別需要分區函數，超出 int64 範圍的值會集中在兩端的 chunk。
 - 不支援閏秒。TAI 偏移取決於系統設定。
 - `clock_ns_global()` 需要 `shared_preload_libraries`。它的計數器存在共享記憶體，伺服器重啟後會重來，所以如果重啟後系統時鐘比重啟前還慢，跨重啟就不保證遞增。
-- 回歸測試涵蓋 PG 17 與 18；timestamp9 的實測只在 PG 18 上做過。
+- 回歸測試涵蓋 PG 17、18 與 19（0.4.0 起）；timestamp9 的實測只在 PG 18 上做過。TimescaleDB 的回歸測試仍是 PG 17／18（2.32.1 還沒有 PG 19 套件）。
