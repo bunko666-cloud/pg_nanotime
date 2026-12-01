@@ -1,6 +1,6 @@
 # 參與開發 / Contributing
 
-- 支援範圍：只支援 PostgreSQL 17 與 18。請不要加入舊版相容碼。
+- 支援範圍：PostgreSQL 17、18 與 19。請不要加入舊版相容碼。
 - 建置：PGXS。換 PG 版本前要先 `make clean`，因為 `.so` 依版本編譯。
 - 測試：
   - 每個 PR 都要通過 `make installcheck`。
@@ -13,4 +13,4 @@
 - 程式風格：沿用 PostgreSQL 的 C 風格（tab 縮排、宣告放在區塊開頭），編譯時不能有警告（CI 用 `-Werror`）。
 - 授權：送出的貢獻以 PostgreSQL License 授權。
 
-English: PG 17/18 only. Every change must pass `make installcheck`, both with and without `shared_preload_libraries` when touching clocks. Add regression tests for new features, update docs/COVERAGE.md in the same commit, keep the build warning-free (CI uses `-Werror`), and report only measured numbers. Contributions are under the PostgreSQL License.
+English: PG 17, 18 and 19 only. Every change must pass `make installcheck`, both with and without `shared_preload_libraries` when touching clocks. Add regression tests for new features, update docs/COVERAGE.md in the same commit, keep the build warning-free (CI uses `-Werror`), and report only measured numbers. Contributions are under the PostgreSQL License.
